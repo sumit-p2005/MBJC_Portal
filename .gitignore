@@ -1,0 +1,26 @@
+# Node & Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+frontend/node_modules/
+frontend/dist/
+frontend/.tmp/
+
+# .NET & Backend
+bin/
+obj/
+backend/MBJC.API/bin/
+backend/MBJC.API/obj/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+.vs/
+
+# Logs & Environment
+*.log
+.env.local
+.env.*.local
+.DS_Store
+Thumbs.db
