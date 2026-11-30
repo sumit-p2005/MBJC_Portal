@@ -24,3 +24,9 @@ backend/MBJC.API/obj/
 .env.*.local
 .DS_Store
 Thumbs.db
+
+# Firebase Credentials
+serviceAccountKey.json
+*firebase-adminsdk*.json
+backend/MBJC.API/serviceAccountKey.json
+

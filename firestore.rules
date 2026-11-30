@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions for Role-Based Access Control (RBAC)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserRole() {
+      return request.auth.token.role;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && (getUserRole() == 'Admin' || request.auth.token.admin == true);
+    }
+    
+    function isTeacher() {
+      return isAuthenticated() && (getUserRole() == 'Teacher' || isAdmin());
+    }
+    
+    function isOwner(sixDigitId) {
+      return isAuthenticated() && request.auth.token.sixDigitId == sixDigitId;
+    }
+
+    // 1. Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 2. Students collection
+    match /students/{studentId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      allow update: if isOwner(studentId) && 
+        // Allow updating only personal contact fields
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['sixDigitId', 'className', 'stream', 'rollNumber', 'isActive']);
+    }
+
+    // 3. Teachers collection
+    match /teachers/{teacherId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 4. Classes collection
+    match /classes/{classId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 5. Subjects collection
+    match /subjects/{subjectCode} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 6. Attendance collection
+    match /attendance/{attendanceId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isTeacher();
+      allow delete: if isAdmin();
+    }
+
+    // 7. Examinations collection
+    match /examinations/{examId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 8. Results collection
+    match /results/{resultId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isTeacher();
+      allow delete: if isAdmin();
+    }
+
+    // 9. Fees collection
+    match /fees/{studentId} {
+      allow read: if isAdmin() || isOwner(studentId);
+      allow write: if isAdmin();
+    }
+
+    // 10. Fee Transactions collection
+    match /feeTransactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 11. Timetables collection
+    match /timetables/{timetableId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 12. Notices collection
+    match /notices/{noticeId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 13. Settings collection
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

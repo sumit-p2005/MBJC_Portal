@@ -4,6 +4,7 @@ using MBJC.API.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddSingleton<FirebaseService>();
 builder.Services.AddSingleton<IDataRepository, DataRepository>();
 
 builder.Services.AddControllers()
