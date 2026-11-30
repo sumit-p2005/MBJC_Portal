@@ -15,11 +15,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
 
   return (
     <>
-      <header className="bg-white border-b border-[#E8D8CA] sticky top-0 z-40 shadow-xs">
+      <header className="fixed top-0 left-0 right-0 w-full h-[76px] bg-white border-b border-[#E8D8CA] z-[1000] shadow-xs flex flex-col justify-between">
         {/* Top Info Notice Bar */}
-        <div className="bg-[#853A2B] text-white text-[11px] py-1 px-4 sm:px-6 flex items-center justify-between font-medium">
+        <div className="bg-[#853A2B] text-white text-[11px] h-[24px] px-4 sm:px-6 flex items-center justify-between font-medium shrink-0">
           <div className="flex items-center space-x-2 truncate">
-            <span className="bg-[#A94730] px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="bg-[#A94730] px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider text-white">
               Official
             </span>
             <span className="truncate">
@@ -42,24 +42,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
         </div>
 
         {/* Main Header Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 h-[52px] flex items-center justify-between shrink-0">
           {/* Left: Mobile Menu + College Branding */}
           <div className="flex items-center space-x-3">
             {onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
-                className="lg:hidden p-2 rounded-xl text-[#633B2E] hover:bg-[#FAF5EE] transition border border-[#E8D8CA]"
+                className="lg:hidden p-1.5 rounded-xl text-[#633B2E] hover:bg-[#FAF5EE] transition border border-[#E8D8CA] shrink-0"
                 aria-label="Toggle Navigation"
               >
-                {isSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {isSidebarOpen ? <X className="w-5 h-5 text-[#A94730]" /> : <Menu className="w-5 h-5" />}
               </button>
             )}
 
             <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setShowAbout(true)}>
               <img
-                src="/assets/mbjc-logo.svg"
-                alt="MBJC Logo"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full shadow-xs border border-[#E8D8CA] shrink-0"
+                src="/assets/mbjc-logo.png"
+                alt="Mahatma Basweshwar Official College Logo"
+                className="w-10 h-10 rounded-full shadow-xs border-2 border-[#DCA58B] bg-white object-contain p-0.5 shrink-0"
               />
               <div>
                 <div className="flex items-center gap-2">
@@ -70,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
                     HSC Jr. College
                   </span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-[#88776C] font-medium truncate max-w-[220px] sm:max-w-md">
+                <p className="text-[11px] text-[#88776C] font-medium truncate max-w-[200px] sm:max-w-md">
                   महात्मा बसवेश्वर कनिष्ठ महाविद्यालय, देवनंद्रा (पाथरी)
                 </p>
               </div>

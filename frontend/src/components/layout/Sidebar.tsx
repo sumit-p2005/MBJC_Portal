@@ -70,15 +70,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[1050] lg:hidden transition-opacity"
           onClick={onCloseMobile}
+          aria-hidden="true"
         />
       )}
 
-      {/* Sidebar container */}
+      {/* Sidebar container - Anchored directly below the 76px header */}
       <aside
-        className={`fixed lg:sticky top-16 z-40 h-[calc(100vh-4rem)] w-64 bg-white border-r border-[#E8D8CA] flex flex-col justify-between transition-transform duration-200 ease-in-out shrink-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed top-[76px] left-0 h-[calc(100vh-76px)] w-[280px] bg-white border-r border-[#E8D8CA] flex flex-col justify-between transition-transform duration-200 ease-in-out shrink-0 select-none ${
+          isOpen
+            ? 'translate-x-0 z-[1100] shadow-2xl'
+            : '-translate-x-full lg:translate-x-0 z-[900] shadow-xs'
         }`}
       >
         {/* Navigation Items */}
@@ -111,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Sidebar Footer */}
-        <div className="p-3 border-t border-[#E8D8CA] bg-[#FAF5EE]/50">
+        <div className="p-3 border-t border-[#E8D8CA] bg-[#FAF5EE]/50 shrink-0">
           <button
             onClick={logout}
             className="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-red-700 hover:bg-red-50 hover:text-red-800 transition cursor-pointer"

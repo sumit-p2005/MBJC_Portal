@@ -15,7 +15,7 @@ export const AboutCollegeModal: React.FC<AboutCollegeModalProps> = ({ isOpen, on
         {/* Header */}
         <div className="bg-[#853A2B] text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <img src="/assets/mbjc-logo.svg" alt="MBJC" className="w-9 h-9 rounded-full bg-white p-0.5" />
+            <img src="/assets/mbjc-logo.png" alt="Mahatma Basweshwar Official College Logo" className="w-10 h-10 rounded-full bg-white object-contain border-2 border-[#DCA58B] p-0.5 shadow-sm" />
             <div>
               <h3 className="font-bold text-lg leading-tight">About Mahatma Basweshwar Junior College</h3>
               <p className="text-xs text-[#F0D6C5]">Devnandra, Tq. Pathri, Dist. Parbhani, Maharashtra</p>

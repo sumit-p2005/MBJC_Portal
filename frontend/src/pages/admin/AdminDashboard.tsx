@@ -37,9 +37,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateTab })
       <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E8D8CA] shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center space-x-4">
           <img
-            src="/assets/mbjc-logo.svg"
-            alt="MBJC"
-            className="w-14 h-14 rounded-full shadow-md border-2 border-[#DCA58B] bg-white p-0.5 shrink-0"
+            src="/assets/mbjc-logo.png"
+            alt="Mahatma Basweshwar Official College Logo"
+            className="w-14 h-14 rounded-full shadow-md border-2 border-[#DCA58B] bg-white object-contain p-0.5 shrink-0"
           />
           <div>
             <div className="flex items-center gap-2">

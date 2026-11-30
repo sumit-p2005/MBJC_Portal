@@ -44,7 +44,7 @@ export const CredentialSlipModal: React.FC<CredentialSlipModalProps> = ({
         {/* Printable Slip */}
         <div className="p-6 text-[#39302C] space-y-4 bg-white font-sans">
           <div className="text-center border-b border-[#E8D8CA] pb-3">
-            <img src="/assets/mbjc-logo.svg" alt="MBJC" className="w-10 h-10 mx-auto mb-1" />
+            <img src="/assets/mbjc-logo.png" alt="MBJC Official Logo" className="w-10 h-10 rounded-full mx-auto mb-1 object-contain border border-[#DCA58B] p-0.5" />
             <h3 className="font-bold text-sm text-[#633B2E]">MAHATMA BASWESHWAR JUNIOR COLLEGE</h3>
             <p className="text-[11px] text-[#88776C]">Devnandra, Tq. Pathri, Dist. Parbhani, Maharashtra</p>
             <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-[#FAF5EE] text-[10px] font-bold text-[#A94730] uppercase">

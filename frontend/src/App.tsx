@@ -43,7 +43,7 @@ const MainLayout: React.FC = () => {
     return (
       <div className="min-h-screen bg-[#F7EFE6] flex items-center justify-center">
         <div className="text-center space-y-3">
-          <img src="/assets/mbjc-logo.svg" alt="MBJC" className="w-14 h-14 mx-auto animate-pulse" />
+          <img src="/assets/mbjc-logo.png" alt="MBJC" className="w-16 h-16 rounded-full border-2 border-[#DCA58B] bg-white object-contain p-1 mx-auto animate-pulse shadow-md" />
           <p className="text-xs font-bold text-[#633B2E] tracking-wider uppercase">
             Loading Mahatma Basweshwar Junior College Portal...
           </p>
@@ -131,27 +131,27 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7EFE6] flex flex-col text-[#39302C] selection:bg-[#A94730] selection:text-white">
-      {/* Navbar */}
+    <div className="min-h-screen bg-[#F7EFE6] text-[#39302C] selection:bg-[#A94730] selection:text-white relative">
+      {/* Fixed Header */}
       <Navbar
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
       />
 
-      <div className="flex-1 flex max-w-7xl w-full mx-auto">
-        {/* Sidebar */}
-        <Sidebar
-          currentTab={currentTab}
-          onSelectTab={setCurrentTab}
-          isOpen={isSidebarOpen}
-          onCloseMobile={() => setIsSidebarOpen(false)}
-        />
+      {/* Fixed Left Sidebar Navigation */}
+      <Sidebar
+        currentTab={currentTab}
+        onSelectTab={setCurrentTab}
+        isOpen={isSidebarOpen}
+        onCloseMobile={() => setIsSidebarOpen(false)}
+      />
 
-        {/* Main Workspace Canvas */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+      {/* Main Content Area - Offsets matched to header height (76px) and desktop sidebar width (280px) */}
+      <main className="lg:ml-[280px] pt-[76px] min-h-screen p-4 sm:p-6 lg:p-8 transition-all duration-200">
+        <div className="max-w-7xl mx-auto">
           {renderContent()}
-        </main>
-      </div>
+        </div>
+      </main>
 
       {/* Mandatory First-Login Password Change Modal */}
       <PasswordChangeModal />

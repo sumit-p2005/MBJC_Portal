@@ -88,9 +88,9 @@ export const LoginPage: React.FC = () => {
               {/* College Header */}
               <div className="flex items-center space-x-3">
                 <img
-                  src="/assets/mbjc-logo.svg"
-                  alt="MBJC Monogram"
-                  className="w-12 h-12 rounded-full shadow-md border-2 border-[#DCA58B] bg-white p-0.5 shrink-0"
+                  src="/assets/mbjc-logo.png"
+                  alt="Mahatma Basweshwar Official College Logo"
+                  className="w-12 h-12 rounded-full shadow-md border-2 border-[#DCA58B] bg-white object-contain p-0.5 shrink-0"
                 />
                 <div>
                   <h2 className="text-lg font-black text-[#633B2E] tracking-tight leading-tight">

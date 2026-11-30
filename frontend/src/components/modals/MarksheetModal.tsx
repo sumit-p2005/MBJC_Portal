@@ -57,7 +57,7 @@ export const MarksheetModal: React.FC<MarksheetModalProps> = ({
           {/* Header */}
           <div className="border-b-2 border-[#853A2B] pb-4 text-center">
             <div className="flex items-center justify-center gap-3 mb-1">
-              <img src="/assets/mbjc-logo.svg" alt="MBJC" className="w-14 h-14" />
+              <img src="/assets/mbjc-logo.png" alt="MBJC Official Logo" className="w-14 h-14 rounded-full object-contain border border-[#DCA58B] p-0.5" />
               <div>
                 <p className="text-xs text-[#88776C] font-semibold tracking-wide">
                   MAHATMA BASWESHWAR SHIKSHAN SANSTHA
