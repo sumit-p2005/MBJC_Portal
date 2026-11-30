@@ -46,20 +46,44 @@ public class FirebaseService
 
         try
         {
-            var credentialPath = ResolveCredentialPath(_settings.CredentialPath);
+            GoogleCredential? credential = null;
 
-            if (!File.Exists(credentialPath))
+            // 1. Check direct JSON string from Environment Variable or Configuration (Render/Cloud/Docker production)
+            var jsonCredential = Environment.GetEnvironmentVariable("FIREBASE_SERVICE_ACCOUNT_JSON")
+                ?? Environment.GetEnvironmentVariable("FIREBASE_CREDENTIALS_JSON")
+                ?? _configuration["Firebase:ServiceAccountJson"];
+
+            if (!string.IsNullOrWhiteSpace(jsonCredential))
             {
-                _logger.LogWarning("Firebase credential file was not found at '{Path}'. Running with local data store until credential file is provided.", credentialPath);
+                _logger.LogInformation("Loading Firebase credentials directly from environment variable JSON.");
+#pragma warning disable CS0618
+                credential = GoogleCredential.FromJson(jsonCredential);
+#pragma warning restore CS0618
+            }
+            else
+            {
+                // 2. Check secret files and standard paths
+                var credentialPath = ResolveCredentialPath(_settings.CredentialPath);
+
+                if (!string.IsNullOrWhiteSpace(credentialPath) && File.Exists(credentialPath))
+                {
+                    _logger.LogInformation("Loading Firebase credentials from file '{Path}'.", credentialPath);
+#pragma warning disable CS0618
+                    credential = GoogleCredential.FromFile(credentialPath);
+#pragma warning restore CS0618
+                    Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", credentialPath);
+                }
+            }
+
+            if (credential == null)
+            {
+                _logger.LogWarning("Firebase credentials not found! On Render, please add FIREBASE_SERVICE_ACCOUNT_JSON as an Environment Variable (or add serviceAccountKey.json as a Secret File). Running with local in-memory store until credentials are provided.");
                 return;
             }
 
             // Initialize FirebaseApp if not already initialized
             if (FirebaseApp.DefaultInstance == null)
             {
-#pragma warning disable CS0618
-                var credential = GoogleCredential.FromFile(credentialPath);
-#pragma warning restore CS0618
                 _firebaseApp = FirebaseApp.Create(new AppOptions
                 {
                     Credential = credential,
@@ -75,12 +99,16 @@ public class FirebaseService
             var effectiveProjectId = _settings.ProjectId;
             if (string.IsNullOrWhiteSpace(effectiveProjectId))
             {
-                effectiveProjectId = _firebaseApp.Options.ProjectId ?? "mbjc-junior-college";
+                effectiveProjectId = _firebaseApp.Options.ProjectId ?? "mbjc-9064e";
             }
 
             // Initialize Firestore
-            Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", credentialPath);
-            _firestoreDb = FirestoreDb.Create(effectiveProjectId);
+            var firestoreBuilder = new FirestoreDbBuilder
+            {
+                ProjectId = effectiveProjectId,
+                Credential = credential
+            };
+            _firestoreDb = firestoreBuilder.Build();
             _isInitialized = true;
 
             _logger.LogInformation("Firebase Admin SDK and Firestore successfully initialized for project '{ProjectId}'.", effectiveProjectId);
@@ -99,6 +127,7 @@ public class FirebaseService
 
         var searchDirs = new[]
         {
+            "/etc/secrets",
             Directory.GetCurrentDirectory(),
             AppContext.BaseDirectory,
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../")),
