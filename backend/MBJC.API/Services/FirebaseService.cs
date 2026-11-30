@@ -94,23 +94,36 @@ public class FirebaseService
 
     private string ResolveCredentialPath(string configPath)
     {
-        if (Path.IsPathRooted(configPath))
+        if (Path.IsPathRooted(configPath) && File.Exists(configPath))
             return configPath;
 
-        // Check relative to current working directory
-        var cwdPath = Path.Combine(Directory.GetCurrentDirectory(), configPath);
-        if (File.Exists(cwdPath)) return cwdPath;
+        var searchDirs = new[]
+        {
+            Directory.GetCurrentDirectory(),
+            AppContext.BaseDirectory,
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../")),
+            Path.Combine(Directory.GetCurrentDirectory(), "backend/MBJC.API"),
+            Path.Combine(Directory.GetCurrentDirectory(), "MBJC.API")
+        };
 
-        // Check relative to AppContext.BaseDirectory (bin folder)
-        var binPath = Path.Combine(AppContext.BaseDirectory, configPath);
-        if (File.Exists(binPath)) return binPath;
+        foreach (var dir in searchDirs)
+        {
+            if (!Directory.Exists(dir)) continue;
 
-        // Check relative to project directory
-        var projectDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../"));
-        var candidate = Path.Combine(projectDir, configPath);
-        if (File.Exists(candidate)) return candidate;
+            // 1. Direct configured filename
+            var direct = Path.Combine(dir, configPath);
+            if (File.Exists(direct)) return direct;
 
-        return cwdPath;
+            // 2. Any downloaded service account key with *firebase-adminsdk*.json
+            var matching = Directory.GetFiles(dir, "*firebase-adminsdk*.json").FirstOrDefault();
+            if (matching != null) return matching;
+
+            // 3. Common alternative: serviceAccountKey.json
+            var alt = Path.Combine(dir, "serviceAccountKey.json");
+            if (File.Exists(alt)) return alt;
+        }
+
+        return Path.Combine(Directory.GetCurrentDirectory(), configPath);
     }
 
     /// <summary>
@@ -193,6 +206,41 @@ public class FirebaseService
         }
     }
 
+    private static object? ToFirestoreValue(object? obj)
+    {
+        if (obj == null) return null;
+        if (obj is string || obj is bool || obj is int || obj is long || obj is double || obj is float)
+            return obj;
+        if (obj is decimal d)
+            return (double)d;
+        if (obj is DateTime dt)
+            return dt.ToUniversalTime().ToString("o");
+
+        if (obj is System.Collections.IEnumerable list && obj is not string)
+        {
+            var resultList = new List<object?>();
+            foreach (var item in list) resultList.Add(ToFirestoreValue(item));
+            return resultList;
+        }
+
+        var dict = new Dictionary<string, object?>();
+        var type = obj.GetType();
+        foreach (var prop in type.GetProperties())
+        {
+            if (prop.CanRead)
+            {
+                var name = char.ToLowerInvariant(prop.Name[0]) + prop.Name.Substring(1);
+                dict[name] = ToFirestoreValue(prop.GetValue(obj));
+            }
+        }
+        return dict;
+    }
+
+    private static Dictionary<string, object?> ToFirestoreDoc(object obj)
+    {
+        return (Dictionary<string, object?>)ToFirestoreValue(obj)!;
+    }
+
     /// <summary>
     /// Populates all 13 Firestore collections from seed/local data.
     /// </summary>
@@ -211,7 +259,7 @@ public class FirebaseService
         foreach (var u in users)
         {
             var docRef = _firestoreDb.Collection("users").Document(u.SixDigitId);
-            userBatch.Set(docRef, new
+            userBatch.Set(docRef, ToFirestoreDoc(new
             {
                 id = u.Id,
                 sixDigitId = u.SixDigitId,
@@ -221,7 +269,7 @@ public class FirebaseService
                 mustChangePassword = u.MustChangePassword,
                 isActive = u.IsActive,
                 createdAt = u.CreatedAt.ToString("o")
-            });
+            }));
         }
         await userBatch.CommitAsync();
         results["users"] = users.Count;
@@ -232,7 +280,7 @@ public class FirebaseService
         foreach (var s in students)
         {
             var docRef = _firestoreDb.Collection("students").Document(s.SixDigitId);
-            studentBatch.Set(docRef, s);
+            studentBatch.Set(docRef, ToFirestoreDoc(s));
         }
         await studentBatch.CommitAsync();
         results["students"] = students.Count;
@@ -243,7 +291,7 @@ public class FirebaseService
         foreach (var t in teachers)
         {
             var docRef = _firestoreDb.Collection("teachers").Document(t.SixDigitId);
-            teacherBatch.Set(docRef, t);
+            teacherBatch.Set(docRef, ToFirestoreDoc(t));
         }
         await teacherBatch.CommitAsync();
         results["teachers"] = teachers.Count;
@@ -258,7 +306,7 @@ public class FirebaseService
         foreach (var c in classList)
         {
             var docRef = _firestoreDb.Collection("classes").Document(c.id);
-            classBatch.Set(docRef, c);
+            classBatch.Set(docRef, ToFirestoreDoc(c));
         }
         await classBatch.CommitAsync();
         results["classes"] = classList.Length;
@@ -269,7 +317,7 @@ public class FirebaseService
         foreach (var sub in subjects)
         {
             var docRef = _firestoreDb.Collection("subjects").Document(sub.Code);
-            subjectBatch.Set(docRef, sub);
+            subjectBatch.Set(docRef, ToFirestoreDoc(sub));
         }
         await subjectBatch.CommitAsync();
         results["subjects"] = subjects.Count;
@@ -280,7 +328,7 @@ public class FirebaseService
         foreach (var att in attendanceRecords)
         {
             var docRef = _firestoreDb.Collection("attendance").Document(att.Id);
-            attBatch.Set(docRef, att);
+            attBatch.Set(docRef, ToFirestoreDoc(att));
         }
         await attBatch.CommitAsync();
         results["attendance"] = attendanceRecords.Count;
@@ -291,7 +339,7 @@ public class FirebaseService
         foreach (var ex in exams)
         {
             var docRef = _firestoreDb.Collection("examinations").Document(ex.Id);
-            examBatch.Set(docRef, ex);
+            examBatch.Set(docRef, ToFirestoreDoc(ex));
         }
         await examBatch.CommitAsync();
         results["examinations"] = exams.Count;
@@ -302,7 +350,7 @@ public class FirebaseService
         foreach (var res in resList)
         {
             var docRef = _firestoreDb.Collection("results").Document(res.Id);
-            resBatch.Set(docRef, res);
+            resBatch.Set(docRef, ToFirestoreDoc(res));
         }
         await resBatch.CommitAsync();
         results["results"] = resList.Count;
@@ -313,7 +361,7 @@ public class FirebaseService
         foreach (var f in feeRecords)
         {
             var docRef = _firestoreDb.Collection("fees").Document(f.StudentId);
-            feeBatch.Set(docRef, new
+            feeBatch.Set(docRef, ToFirestoreDoc(new
             {
                 studentId = f.StudentId,
                 studentName = f.StudentName,
@@ -325,7 +373,7 @@ public class FirebaseService
                 remainingFees = f.RemainingFees,
                 status = f.Status,
                 transactions = f.Transactions
-            });
+            }));
         }
         await feeBatch.CommitAsync();
         results["fees"] = feeRecords.Count;
@@ -336,7 +384,7 @@ public class FirebaseService
         foreach (var tx in allTx)
         {
             var docRef = _firestoreDb.Collection("feeTransactions").Document(tx.TransactionId);
-            txBatch.Set(docRef, tx);
+            txBatch.Set(docRef, ToFirestoreDoc(tx));
         }
         await txBatch.CommitAsync();
         results["feeTransactions"] = allTx.Count;
@@ -347,7 +395,7 @@ public class FirebaseService
         foreach (var tt in ttList)
         {
             var docRef = _firestoreDb.Collection("timetables").Document(tt.Id);
-            ttBatch.Set(docRef, tt);
+            ttBatch.Set(docRef, ToFirestoreDoc(tt));
         }
         await ttBatch.CommitAsync();
         results["timetables"] = ttList.Count;
@@ -358,14 +406,14 @@ public class FirebaseService
         foreach (var n in notices)
         {
             var docRef = _firestoreDb.Collection("notices").Document(n.Id);
-            noticeBatch.Set(docRef, n);
+            noticeBatch.Set(docRef, ToFirestoreDoc(n));
         }
         await noticeBatch.CommitAsync();
         results["notices"] = notices.Count;
 
         // 13. settings
         var settingsDoc = _firestoreDb.Collection("settings").Document("college_info");
-        await settingsDoc.SetAsync(new
+        await settingsDoc.SetAsync(ToFirestoreDoc(new
         {
             collegeName = "Mahatma Basweshwar Junior College",
             shortName = "MBJC",
@@ -388,7 +436,7 @@ public class FirebaseService
                 oliveGreen = "#78815B"
             },
             updatedAt = DateTime.UtcNow.ToString("o")
-        });
+        }));
         results["settings"] = 1;
 
         return results;

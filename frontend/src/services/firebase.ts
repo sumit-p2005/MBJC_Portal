@@ -18,9 +18,9 @@ export interface FirebaseConfig {
 
 export const firebaseConfig: FirebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDEMO_MBJC_COLLEGE_KEY_DEVNANDRA",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "mbjc-junior-college.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "mbjc-junior-college-devnandra",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "mbjc-junior-college.appspot.com",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "mbjc-9064e.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "mbjc-9064e",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "mbjc-9064e.appspot.com",
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "1029384756",
   appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:1029384756:web:a94730devnandra"
 };
