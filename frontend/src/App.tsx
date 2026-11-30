@@ -146,8 +146,8 @@ const MainLayout: React.FC = () => {
         onCloseMobile={() => setIsSidebarOpen(false)}
       />
 
-      {/* Main Content Area - Offsets matched to header height (84px mobile / 88px desktop) */}
-      <main className="lg:ml-[280px] pt-[104px] sm:pt-[112px] min-h-screen p-4 sm:p-6 lg:p-8 transition-all duration-200">
+      {/* Main Content Area - Explicit top offsets ensuring zero overlap with fixed header (88px desktop / 84px mobile) */}
+      <main className="lg:ml-[280px] min-h-screen pt-[104px] sm:pt-[112px] lg:pt-[116px] px-4 sm:px-6 lg:px-8 pb-10 transition-all duration-200">
         <div className="max-w-7xl mx-auto space-y-6">
           {renderContent()}
         </div>
