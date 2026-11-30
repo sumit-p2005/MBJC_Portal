@@ -26,7 +26,7 @@ export const FeeReceiptModal: React.FC<FeeReceiptModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in no-print">
+    <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
       <div className="bg-white border border-[#E8D8CA] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Top Actions */}
         <div className="bg-[#FAF5EE] px-6 py-3 border-b border-[#E8D8CA] flex items-center justify-between no-print">

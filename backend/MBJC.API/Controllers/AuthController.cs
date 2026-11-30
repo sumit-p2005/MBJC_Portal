@@ -10,14 +10,16 @@ namespace MBJC.API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IDataRepository _repo;
+    private readonly FirebaseService _firebaseService;
 
-    public AuthController(IDataRepository repo)
+    public AuthController(IDataRepository repo, FirebaseService firebaseService)
     {
         _repo = repo;
+        _firebaseService = firebaseService;
     }
 
     [HttpPost("login")]
-    public IActionResult Login([FromBody] LoginRequest req)
+    public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
         if (string.IsNullOrWhiteSpace(req.SixDigitId) || string.IsNullOrWhiteSpace(req.Password))
         {
@@ -52,8 +54,17 @@ public class AuthController : ControllerBase
             });
         }
 
-        // Generate demo JWT-like session token
+        // Generate session token
         var token = $"MBJC-TOKEN-{user.Role.ToUpper()}-{user.SixDigitId}-{Guid.NewGuid():N}";
+
+        // Generate official Firebase Custom Token if connected
+        string? firebaseCustomToken = null;
+        string? firebaseUid = null;
+        if (_firebaseService.IsInitialized)
+        {
+            firebaseCustomToken = await _firebaseService.CreateCustomTokenAsync(user.SixDigitId, user.Role, user.MustChangePassword);
+            firebaseUid = $"mbjc_{user.Role.ToLower()}_{user.SixDigitId}";
+        }
 
         object? profile = null;
         if (user.Role == UserRoles.Student)
@@ -66,6 +77,8 @@ public class AuthController : ControllerBase
             Success = true,
             Message = "Login successful.",
             Token = token,
+            FirebaseCustomToken = firebaseCustomToken,
+            FirebaseUid = firebaseUid,
             User = user,
             Profile = profile,
             MustChangePassword = user.MustChangePassword
@@ -73,7 +86,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("change-password")]
-    public IActionResult ChangePassword([FromBody] ChangePasswordRequest req)
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest req)
     {
         if (string.IsNullOrWhiteSpace(req.SixDigitId) || string.IsNullOrWhiteSpace(req.NewPassword))
         {
@@ -103,7 +116,35 @@ public class AuthController : ControllerBase
             return StatusCode(500, new { success = false, message = "Could not update password." });
         }
 
+        // Sync password update to Firebase Auth & Firestore
+        if (_firebaseService.IsInitialized)
+        {
+            await _firebaseService.UpdatePasswordInFirebaseAsync(req.SixDigitId, user.Role, req.NewPassword, false);
+        }
+
         return Ok(new { success = true, message = "Password updated successfully. You can now access your dashboard." });
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ChangePasswordRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.SixDigitId) || string.IsNullOrWhiteSpace(req.NewPassword))
+        {
+            return BadRequest(new { success = false, message = "New password cannot be empty." });
+        }
+
+        var user = _repo.GetUserBySixDigitId(req.SixDigitId);
+        if (user == null) return NotFound(new { success = false, message = "User not found." });
+
+        bool updated = _repo.ResetPassword(req.SixDigitId, req.NewPassword);
+        if (!updated) return StatusCode(500, new { success = false, message = "Failed to reset password." });
+
+        if (_firebaseService.IsInitialized)
+        {
+            await _firebaseService.UpdatePasswordInFirebaseAsync(req.SixDigitId, user.Role, req.NewPassword, true);
+        }
+
+        return Ok(new { success = true, message = $"Password for {req.SixDigitId} has been reset." });
     }
 
     [HttpGet("me/{sixDigitId}")]

@@ -206,6 +206,166 @@ public class FirebaseService
         }
     }
 
+    /// <summary>
+    /// Creates an official Firebase Custom Token for a successfully authenticated 6-digit user.
+    /// </summary>
+    public async Task<string?> CreateCustomTokenAsync(string sixDigitId, string role, bool mustChangePassword)
+    {
+        if (!_isInitialized || _firebaseApp == null) return null;
+        try
+        {
+            var auth = FirebaseAuth.GetAuth(_firebaseApp);
+            var uid = $"mbjc_{role.ToLower()}_{sixDigitId}";
+            var claims = new Dictionary<string, object>
+            {
+                { "role", role },
+                { "sixDigitId", sixDigitId },
+                { "mustChangePassword", mustChangePassword }
+            };
+            return await auth.CreateCustomTokenAsync(uid, claims);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("Failed to create Firebase custom token for {SixDigitId}: {Message}", sixDigitId, ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Synchronizes a newly created student to Firebase Authentication and Cloud Firestore 'students' & 'users'.
+    /// </summary>
+    public async Task SyncStudentToFirebaseAsync(Student student, User user, string password)
+    {
+        if (!_isInitialized || _firestoreDb == null || _firebaseApp == null) return;
+        try
+        {
+            // 1. Create/Update in Firebase Auth
+            await SyncUserToFirebaseAuthAsync(student.SixDigitId, password, student.FullName, UserRoles.Student, user.MustChangePassword);
+
+            // 2. Write to Firestore 'students' collection
+            var studentDoc = _firestoreDb.Collection("students").Document(student.SixDigitId);
+            await studentDoc.SetAsync(ToFirestoreDoc(student));
+
+            // 3. Write to Firestore 'users' collection
+            var userDoc = _firestoreDb.Collection("users").Document(user.SixDigitId);
+            await userDoc.SetAsync(ToFirestoreDoc(new
+            {
+                id = user.Id,
+                sixDigitId = user.SixDigitId,
+                name = user.Name,
+                email = user.Email,
+                role = user.Role,
+                mustChangePassword = user.MustChangePassword,
+                isActive = user.IsActive,
+                createdAt = user.CreatedAt.ToString("o")
+            }));
+
+            _logger.LogInformation("Student {SixDigitId} successfully registered in Firebase Auth and Firestore.", student.SixDigitId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to sync new student {SixDigitId} to Firebase.", student.SixDigitId);
+        }
+    }
+
+    /// <summary>
+    /// Synchronizes a newly created teacher to Firebase Authentication and Cloud Firestore 'teachers' & 'users'.
+    /// </summary>
+    public async Task SyncTeacherToFirebaseAsync(Teacher teacher, User user, string password)
+    {
+        if (!_isInitialized || _firestoreDb == null || _firebaseApp == null) return;
+        try
+        {
+            // 1. Create/Update in Firebase Auth
+            await SyncUserToFirebaseAuthAsync(teacher.SixDigitId, password, teacher.FullName, UserRoles.Teacher, user.MustChangePassword);
+
+            // 2. Write to Firestore 'teachers' collection
+            var teacherDoc = _firestoreDb.Collection("teachers").Document(teacher.SixDigitId);
+            await teacherDoc.SetAsync(ToFirestoreDoc(teacher));
+
+            // 3. Write to Firestore 'users' collection
+            var userDoc = _firestoreDb.Collection("users").Document(user.SixDigitId);
+            await userDoc.SetAsync(ToFirestoreDoc(new
+            {
+                id = user.Id,
+                sixDigitId = user.SixDigitId,
+                name = user.Name,
+                email = user.Email,
+                role = user.Role,
+                mustChangePassword = user.MustChangePassword,
+                isActive = user.IsActive,
+                createdAt = user.CreatedAt.ToString("o")
+            }));
+
+            _logger.LogInformation("Teacher {SixDigitId} successfully registered in Firebase Auth and Firestore.", teacher.SixDigitId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to sync new teacher {SixDigitId} to Firebase.", teacher.SixDigitId);
+        }
+    }
+
+    /// <summary>
+    /// Updates user password and claims in Firebase Auth & Firestore.
+    /// </summary>
+    public async Task UpdatePasswordInFirebaseAsync(string sixDigitId, string role, string newPassword, bool mustChangePassword)
+    {
+        if (!_isInitialized || _firestoreDb == null || _firebaseApp == null) return;
+        try
+        {
+            var auth = FirebaseAuth.GetAuth(_firebaseApp);
+            var uid = $"mbjc_{role.ToLower()}_{sixDigitId}";
+
+            try
+            {
+                await auth.UpdateUserAsync(new UserRecordArgs
+                {
+                    Uid = uid,
+                    Password = newPassword
+                });
+                await auth.SetCustomUserClaimsAsync(uid, new Dictionary<string, object>
+                {
+                    { "role", role },
+                    { "sixDigitId", sixDigitId },
+                    { "mustChangePassword", mustChangePassword }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning("Firebase Auth password update failed for {Uid}: {Message}", uid, ex.Message);
+            }
+
+            // Update in Firestore 'users' collection
+            var userDoc = _firestoreDb.Collection("users").Document(sixDigitId);
+            await userDoc.UpdateAsync("mustChangePassword", mustChangePassword);
+
+            _logger.LogInformation("Password updated in Firebase Auth & Firestore for {SixDigitId}.", sixDigitId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update password in Firebase for {SixDigitId}.", sixDigitId);
+        }
+    }
+
+    /// <summary>
+    /// Removes a student from Firestore and Firebase Auth upon permanent deactivation/deletion.
+    /// </summary>
+    public async Task DeleteStudentFromFirebaseAsync(string sixDigitId)
+    {
+        if (!_isInitialized || _firestoreDb == null || _firebaseApp == null) return;
+        try
+        {
+            await _firestoreDb.Collection("students").Document(sixDigitId).DeleteAsync();
+            await _firestoreDb.Collection("users").Document(sixDigitId).DeleteAsync();
+            var auth = FirebaseAuth.GetAuth(_firebaseApp);
+            await auth.DeleteUserAsync($"mbjc_student_{sixDigitId}");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("Failed to delete student {SixDigitId} from Firebase: {Message}", sixDigitId, ex.Message);
+        }
+    }
+
     private static object? ToFirestoreValue(object? obj)
     {
         if (obj == null) return null;

@@ -112,6 +112,11 @@ export const api = {
       });
       if (res.ok) {
         return await res.json();
+      } else {
+        const errJson = await res.json().catch(() => null);
+        if (errJson && errJson.message) {
+          return { success: false, message: errJson.message };
+        }
       }
     } catch {
       // Backend unavailable, fall through to demo mode
@@ -221,7 +226,15 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(studentData)
       });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        const created = await res.json();
+        const students = getStorage<Student[]>(KEYS.STUDENTS, INITIAL_STUDENTS);
+        if (!students.some(s => s.sixDigitId === created.sixDigitId)) {
+          students.push(created);
+          setStorage(KEYS.STUDENTS, students);
+        }
+        return created;
+      }
     } catch {
       // fallback
     }

@@ -10,10 +10,12 @@ namespace MBJC.API.Controllers;
 public class TeachersController : ControllerBase
 {
     private readonly IDataRepository _repo;
+    private readonly FirebaseService _firebaseService;
 
-    public TeachersController(IDataRepository repo)
+    public TeachersController(IDataRepository repo, FirebaseService firebaseService)
     {
         _repo = repo;
+        _firebaseService = firebaseService;
     }
 
     [HttpGet]
@@ -31,7 +33,7 @@ public class TeachersController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] CreateTeacherRequest req)
+    public async Task<IActionResult> Create([FromBody] CreateTeacherRequest req)
     {
         if (string.IsNullOrWhiteSpace(req.SixDigitId) || string.IsNullOrWhiteSpace(req.FullName))
         {
@@ -41,6 +43,18 @@ public class TeachersController : ControllerBase
         try
         {
             var created = _repo.CreateTeacher(req);
+
+            // Sync to live Firebase Auth & Cloud Firestore if connected
+            if (_firebaseService.IsInitialized)
+            {
+                var user = _repo.GetUserBySixDigitId(created.SixDigitId);
+                if (user != null)
+                {
+                    var pwd = string.IsNullOrWhiteSpace(req.InitialPassword) ? "Teacher@123" : req.InitialPassword;
+                    await _firebaseService.SyncTeacherToFirebaseAsync(created, user, pwd);
+                }
+            }
+
             return CreatedAtAction(nameof(GetById), new { id = created.SixDigitId }, created);
         }
         catch (InvalidOperationException ex)
