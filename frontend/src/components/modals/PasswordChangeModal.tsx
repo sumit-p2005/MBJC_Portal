@@ -41,7 +41,7 @@ export const PasswordChangeModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fade-in">
       <div className="bg-[#FAF5EE] border-2 border-[#A94730] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
         {/* Banner */}
         <div className="bg-[#853A2B] text-white p-5 flex items-start space-x-3">

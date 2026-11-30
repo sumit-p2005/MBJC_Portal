@@ -51,10 +51,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onNavigateTa
         <img
           src="/assets/college-building.jpg"
           alt="Mahatma Basweshwar Junior College"
-          className="w-full h-52 sm:h-60 object-cover object-center"
+          className="w-full h-56 sm:h-64 object-cover object-center"
         />
         {/* Warm cream/terracotta subtle overlay as requested */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#FAF5EE]/95 via-[#FAF5EE]/85 to-transparent flex flex-col justify-center p-6 sm:p-8">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#FAF5EE]/95 via-[#FAF5EE]/90 to-transparent flex flex-col justify-center p-5 sm:p-8">
           <div className="max-w-xl space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#A94730] text-white shadow-xs">
               <CheckCircle2 className="w-3.5 h-3.5" /> Mahatma Basweshwar Junior College

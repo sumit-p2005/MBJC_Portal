@@ -15,54 +15,57 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 w-full h-[76px] bg-white border-b border-[#E8D8CA] z-[1000] shadow-xs flex flex-col justify-between">
+      <header className="fixed top-0 left-0 right-0 w-full h-[84px] sm:h-[88px] bg-white border-b border-[#E8D8CA] z-[1000] shadow-xs flex flex-col justify-between">
         {/* Top Info Notice Bar */}
-        <div className="bg-[#853A2B] text-white text-[11px] h-[24px] px-4 sm:px-6 flex items-center justify-between font-medium shrink-0">
+        <div className="bg-[#853A2B] text-white text-[11px] h-[26px] sm:h-[28px] px-3 sm:px-6 flex items-center justify-between font-medium shrink-0">
           <div className="flex items-center space-x-2 truncate">
-            <span className="bg-[#A94730] px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider text-white">
+            <span className="bg-[#A94730] px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider text-white shrink-0">
               Official
             </span>
-            <span className="truncate">
+            <span className="truncate hidden sm:inline">
               Mahatma Basweshwar Junior College, Devnandra • Academic Year 2026–2027 (MSBSHSE Board)
+            </span>
+            <span className="truncate sm:hidden text-[10px]">
+              MBJC Devnandra • Session 2026–2027
             </span>
           </div>
 
-          <div className="flex items-center space-x-3 shrink-0">
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#F0D6C5]">
+          <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] text-[#F0D6C5]">
               <CheckCircle className="w-3 h-3 text-[#EDF0E5]" />
-              {backendOnline ? 'C# ASP.NET Core API Connected' : 'Demo Mode (Offline Ready)'}
+              {backendOnline ? 'C# API Online' : 'Demo Mode'}
             </span>
             <button
               onClick={() => setShowAbout(true)}
-              className="hover:text-[#F0D6C5] flex items-center gap-1 cursor-pointer transition"
+              className="hover:text-[#F0D6C5] flex items-center gap-1 cursor-pointer transition text-[11px]"
             >
-              <Info className="w-3 h-3" /> About College
+              <Info className="w-3 h-3" /> <span className="hidden xs:inline">About</span> College
             </button>
           </div>
         </div>
 
         {/* Main Header Content */}
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 h-[52px] flex items-center justify-between shrink-0">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 h-[58px] sm:h-[60px] flex items-center justify-between shrink-0">
           {/* Left: Mobile Menu + College Branding */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
             {onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
-                className="lg:hidden p-1.5 rounded-xl text-[#633B2E] hover:bg-[#FAF5EE] transition border border-[#E8D8CA] shrink-0"
+                className="lg:hidden p-2 rounded-xl text-[#633B2E] bg-[#FAF5EE] hover:bg-[#F0D6C5] transition border border-[#E8D8CA] shrink-0 cursor-pointer"
                 aria-label="Toggle Navigation"
               >
                 {isSidebarOpen ? <X className="w-5 h-5 text-[#A94730]" /> : <Menu className="w-5 h-5" />}
               </button>
             )}
 
-            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setShowAbout(true)}>
+            <div className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer" onClick={() => setShowAbout(true)}>
               <img
                 src="/assets/mbjc-logo.png"
                 alt="Mahatma Basweshwar Official College Logo"
-                className="w-10 h-10 rounded-full shadow-xs border-2 border-[#DCA58B] bg-white object-contain p-0.5 shrink-0"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full shadow-xs border-2 border-[#DCA58B] bg-white object-contain p-0.5 shrink-0"
               />
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   <h1 className="font-extrabold text-[#633B2E] text-base sm:text-lg tracking-tight leading-tight">
                     MBJC Portal
                   </h1>
@@ -70,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
                     HSC Jr. College
                   </span>
                 </div>
-                <p className="text-[11px] text-[#88776C] font-medium truncate max-w-[200px] sm:max-w-md">
+                <p className="text-[10px] sm:text-xs text-[#88776C] font-medium truncate max-w-[150px] sm:max-w-md">
                   महात्मा बसवेश्वर कनिष्ठ महाविद्यालय, देवनंद्रा (पाथरी)
                 </p>
               </div>
